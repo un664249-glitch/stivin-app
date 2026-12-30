@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A0A0A">
+<title>STIVIN App</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --blue-deep: #1B4B8A; --blue-mid: #4FA8FF; --blue-ice: #8FD0FF;
+    --white: #FFFFFF; --black: #0A0A0A; --card: #111827; --border: #1f2937;
+  }
+  body {
+    font-family: 'Pyidaungsu', 'Segoe UI', sans-serif;
+    background: var(--black); color: var(--white);
+    min-height: 100vh; padding-bottom: 20px; overflow-x: hidden;
+  }
+  .topbar {
+    background: linear-gradient(180deg, #0f172a, #0a0a0a);
+    border-bottom: 2px solid var(--blue-mid);
+    padding: 14px 12px 10px; text-align: center;
+    position: sticky; top: 0; z-index: 50;
+  }
+  .logo {
+    font-family: monospace; font-size: 9px; color: var(--blue-mid);
+    line-height: 1.1; white-space: pre; font-weight: bold;
+  }
+  .subtitle { font-size: 10px; color: var(--blue-ice); margin-top: 4px; opacity: 0.8; letter-spacing: 1px; }
+  .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  .card-title {
+    font-size: 12px; color: var(--blue-ice); font-weight: bold;
+    letter-spacing: 1px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge {
+    background: var(--blue-deep); color: var(--blue-ice);
+    padding: 2px 8px; border-radius: 10px; font-size: 10px;
+  }
+  label {
+    display: block; font-size: 11px; color: var(--blue-ice);
+    margin-bottom: 5px; font-weight: bold; letter-spacing: 0.5px;
+  }
+  input, select, textarea {
+    width: 100%; padding: 11px; background: #0a0a0a;
+    border: 1px solid var(--blue-deep); border-radius: 10px;
+    color: var(--white); font-size: 14px; font-family: inherit;
+    margin-bottom: 10px; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--blue-mid);
+    box-shadow: 0 0 0 2px rgba(79,168,255,0.2);
+  }
+  .btn {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+    color: var(--white); border: none; border-radius: 10px;
+    font-size: 15px; font-weight: bold; cursor: pointer;
+    margin-bottom: 8px; letter-spacing: 0.5px;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.danger { background: linear-gradient(135deg, #7f1d1d, #dc2626); }
+  .btn.ghost { background: transparent; border: 1px solid var(--blue-mid); color: var(--blue-mid); }
+  .btn.small { padding: 8px 14px; font-size: 13px; width: auto; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .mode-btn {
+    padding: 10px 4px; background: #0a0a0a; border: 1px solid var(--blue-deep);
+    border-radius: 10px; color: var(--white); font-size: 12px;
+    font-weight: bold; cursor: pointer; text-align: center; transition: all 0.15s;
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--blue-deep), var(--blue-mid));
+    border-color: var(--blue-mid); box-shadow: 0 0 12px rgba(79,168,255,0.4);
+  }
+  .mode-btn small { display: block; font-size: 9px; opacity: 0.7; margin-top: 2px; }
+  .len-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: #0a0a0a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; text-align: center;
+  }
+  .stat-label { font-size: 9px; color: var(--blue-ice); letter-spacing: 1px; opacity: 0.8; }
+  .stat-value {
+    font-size: 18px; color: var(--blue-mid); font-weight: bold;
+    margin-top: 4px; font-family: monospace;
+  }
+  .log-box {
+    background: #0a0a0a; border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; max-height: 180px;
+    overflow-y: auto; font-family: monospace; font-size: 11px;
+    line-height: 1.6; color: var(--blue-ice);
+  }
+  .log-line { margin-bottom: 2px; word-break: break-all; }
+  .log-line.hit { color: #22c55e; font-weight: bold; }
+  .log-line.err { color: #ef4444; }
+  .hit-box {
+    background: #0a0a0a; border-left: 3px solid #22c55e;
+    border-radius: 8px; padding: 10px; margin-bottom: 8px;
+    font-size: 13px; font-family: monospace;
+  }
+  .hit-code { color: #22c55e; font-weight: bold; font-size: 15px; }
+  .hit-plan { color: var(--blue-ice); }
+  .hit-time { color: #94a3b8; font-size: 11px; }
+  .progress-wrap {
+    height: 6px; background: #0a0a0a; border-radius: 3px;
+    overflow: hidden; margin-bottom: 10px;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-deep), var(--blue-mid), var(--blue-ice));
+    width: 0%; transition: width 0.3s; box-shadow: 0 0 10px var(--blue-mid);
+  }
+  .status-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 10px; font-weight: bold; letter-spacing: 1px;
+  }
+  .status-pill.active { background: #14532d; color: #86efac; }
+  .status-pill.limit { background: #7c2d12; color: #fdba74; }
+  .status-pill.searching { background: var(--blue-deep); color: var(--blue-ice); }
+  .status-pill.stopped { background: #374151; color: #9ca3af; }
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 12px;
+    background: var(--card); padding: 4px;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1; padding: 10px; background: transparent; border: none;
+    color: #64748b; font-size: 12px; font-weight: bold;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+  }
+  .tab.active { background: var(--blue-deep); color: var(--white); }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--blue-mid); color: var(--black);
+    padding: 12px 24px; border-radius: 30px; font-size: 13px;
+    font-weight: bold; z-index: 100; opacity: 0; transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .footer-info {
+    text-align: center; font-size: 10px; color: #475569;
+    margin-top: 16px; padding: 10px; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+   ███████╗████████╗██╗██╗   ██╗██╗███╗   ██╗
+   ██╔════╝╚══██╔══╝██║██║   ██║██║████╗  ██║
+   ███████╗   ██║   ██║██║   ██║██║██╔██╗ ██║
+   ╚════██║   ██║   ██║╚██╗ ██╔╝██║██║╚██╗██║
+   ███████║   ██║   ██║ ╚████╔╝ ██║██║ ╚████║
+   ╚══════╝   ╚═╝   ╚═╝  ╚═══╝  ╚═╝╚═╝  ╚═══╝
+  </div>
+  <div class="subtitle">CODE SCANNER — Mobile App</div>
+</div>
+
+<div class="container">
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('scanner', event)">🔍 Scanner</button>
+    <button class="tab" onclick="switchTab('vault', event)">🎁 Vault</button>
+    <button class="tab" onclick="switchTab('settings', event)">⚙️ Settings</button>
+  </div>
+
+  <!-- ============ SCANNER ============ -->
+  <div id="tab-scanner">
+
+    <div class="card">
+      <div class="card-title">
+        🔗 PORTAL SESSION
+        <span class="badge" id="session-badge">NONE</span>
+      </div>
+      <label>Portal URL (sessionId ပါရမည်)</label>
+      <input id="portal-url" placeholder="http://10.10.10.1:8080/webauth?sessionId=..." autocomplete="off">
+      <button class="btn ghost small" onclick="autoDetect()">📡 Auto Detect</button>
+      <button class="btn ghost small" onclick="applyUrl()">✅ Apply URL</button>
+      <div id="session-info" style="font-size:12px;color:var(--blue-ice);margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 PAYLOAD MODE</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="num" onclick="selectMode('num')">NUMERIC<small>0-9</small></button>
+        <button class="mode-btn" data-mode="eng" onclick="selectMode('eng')">ALPHA<small>a-z</small></button>
+        <button class="mode-btn" data-mode="mix" onclick="selectMode('mix')">MIX<small>a-z0-9</small></button>
+      </div>
+      <div class="card-title" style="margin-top:10px;">📏 CODE LENGTH</div>
+      <div class="len-grid">
+        <button class="mode-btn" data-len="6" onclick="selectLen(6)">6</button>
+        <button class="mode-btn active" data-len="7" onclick="selectLen(7)">7</button>
+        <button class="mode-btn" data-len="8" onclick="selectLen(8)">8</button>
+        <button class="mode-btn" data-len="9" onclick="selectLen(9)">9</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        📊 LIVE SCAN
+        <span class="status-pill searching" id="status-pill">IDLE</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">CODE</div><div class="stat-value" id="stat-code">----</div></div>
+        <div class="stat-box"><div class="stat-label">TESTED</div><div class="stat-value" id="stat-tested">0</div></div>
+        <div class="stat-box"><div class="stat-label">SPEED</div><div class="stat-value" id="stat-speed">0/m</div></div>
+        <div class="stat-box"><div class="stat-label">UPTIME</div><div class="stat-value" id="stat-uptime">00:00:00</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="btn" id="btn-start" onclick="startScan()">▶️ START SCAN</button>
+      <button class="btn danger hidden" id="btn-stop" onclick="stopScan()">⏹️ STOP SCAN</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📝 LOGS</div>
+      <div class="log-box" id="log-box">
+        <div class="log-line">Waiting for session...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ VAULT ============ -->
+  <div id="tab-vault" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        🎁 STIVIN VAULT
+        <span class="badge" id="vault-count">0</span>
+      </div>
+      <div id="vault-list">
+        <div style="text-align:center;color:#475569;font-size:13px;padding:20px;">No keys yet...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="tab-settings" class="hidden">
+    <div class="card">
+      <div class="card-title">⚙️ SCAN SETTINGS</div>
+      <label>Concurrency</label>
+      <input type="number" id="cfg-concurrency" value="5" min="1" max="20">
+      <label>Chunk Sleep (s)</label>
+      <input type="number" id="cfg-sleep" value="0.3" min="0" max="5" step="0.1">
+      <button class="btn" onclick="saveSettings()">💾 Save</button>
+    </div>
+    <div class="card">
+      <div class="card-title">ℹ️ ABOUT</div>
+      <div style="font-size:12px;color:#94a3b8;line-height:1.8;">
+        STIVIN App v1.0<br>
+        Python Backend + HTML Frontend<br><br>
+        Backend က Portal ကို တိုက်ရိုက် ချိတ်ဆက်ပေးတာမို့<br>
+        CORS ပြဿနာ လုံးဝမရှိပါ။
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-info">STIVIN APP — BLUE / BLACK / WHITE</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STATE = {
+  mode: 'num', length: 7,
+  concurrency: 5, sleep: 0.3,
+  running: false,
+  hits: [],
+  pollTimer: null,
+};
+
+function $(id) { return document.getElementById(id); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function switchTab(name, ev) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  ev.target.classList.add('active');
+  ['scanner', 'vault', 'settings'].forEach(t => {
+    $('tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  if (name === 'vault') renderVault();
+}
+function selectMode(m) {
+  STATE.mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === m));
+}
+function selectLen(l) {
+  STATE.length = l;
+  document.querySelectorAll('[data-len]').forEach(b =>
+    b.classList.toggle('active', parseInt(b.dataset.len) === l));
+}
+function formatTime(s) {
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+async function applyUrl() {
+  const url = $('portal-url').value.trim();
+  if (!url) { toast('URL ထည့်ပါ'); return; }
+  try {
+    const res = await fetch('/api/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      $('session-info').innerHTML = `<span style="color:#ef4444;">❌ ${data.error}</span>`;
+      $('session-badge').textContent = 'NONE';
+      return;
+    }
+    $('session-info').innerHTML = `✅ Portal: <b>${data.portal_base}</b><br>✅ Session: <b>${data.session_id}</b>`;
+    $('session-badge').textContent = 'ACTIVE';
+    $('session-badge').style.background = '#14532d';
+    $('session-badge').style.color = '#86efac';
+    toast('✅ URL resolved');
+  } catch (e) {
+    toast('❌ Backend ချိတ်ဆက်မရ');
+  }
+}
+
+async function autoDetect() {
+  toast('🔍 Detecting...');
+  try {
+    const res = await fetch('/api/auto-detect', { method: 'POST' });
+    const data = await res.json();
+    if (!data.success) { toast('❌ ' + data.error); return; }
+    $('session-info').innerHTML = `✅ Portal: <b>${data.portal_base}</b><br>✅ Session: <b>${data.session_id}</b>`;
+    $('session-badge').textContent = 'ACTIVE';
+    $('session-badge').style.background = '#14532d';
+    $('session-badge').style.color = '#86efac';
+    toast('✅ Auto-detected');
+  } catch (e) {
+    toast('❌ Backend ချိတ်ဆက်မရ');
+  }
+}
+
+async function startScan() {
+  try {
+    const res = await fetch('/api/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: STATE.mode,
+        length: STATE.length,
+        concurrency: STATE.concurrency,
+        sleep: STATE.sleep,
+      })
+    });
+    const data = await res.json();
+    if (!data.success) { toast('❌ ' + data.error); return; }
+    STATE.running = true;
+    $('btn-start').classList.add('hidden');
+    $('btn-stop').classList.remove('hidden');
+    toast('🚀 Scan started');
+    startPolling();
+  } catch (e) {
+    toast('❌ Backend ချိတ်ဆက်မရ');
+  }
+}
+
+async function stopScan() {
+  try {
+    await fetch('/api/stop', { method: 'POST' });
+    STATE.running = false;
+    $('btn-start').classList.remove('hidden');
+    $('btn-stop').classList.add('hidden');
+    toast('⏹️ Stopped');
+  } catch (e) {}
+}
+
+function startPolling() {
+  if (STATE.pollTimer) clearInterval(STATE.pollTimer);
+  STATE.pollTimer = setInterval(pollStatus, 1000);
+  pollStatus();
+}
+
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    updateUI(data);
+  } catch (e) {}
+}
+
+function updateUI(data) {
+  $('stat-code').textContent = data.current_code || '----';
+  $('stat-tested').textContent = (data.tested || 0).toLocaleString();
+  $('stat-speed').textContent = (data.speed || 0) + '/m';
+  $('stat-uptime').textContent = formatTime(data.elapsed || 0);
+
+  const pill = $('status-pill');
+  if (data.running) {
+    pill.textContent = data.status === 'LIMIT' ? 'LIMIT' : 'ACTIVE';
+    pill.className = 'status-pill ' + (data.status === 'LIMIT' ? 'limit' : 'active');
+  } else {
+    pill.textContent = data.tested > 0 ? 'STOPPED' : 'IDLE';
+    pill.className = 'status-pill ' + (data.tested > 0 ? 'stopped' : 'searching');
+  }
+
+  $('progress-bar').style.width = data.running ? ((data.tested % 100) + '%') : '0%';
+
+  // Logs
+  const box = $('log-box');
+  box.innerHTML = '';
+  (data.logs || []).slice(-30).forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'log-line' + (l.type === 'hit' ? ' hit' : l.type === 'err' ? ' err' : '');
+    div.textContent = `[${l.time}] ${l.msg}`;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+
+  // Update hits
+  if (data.hits && data.hits.length !== STATE.hits.length) {
+    STATE.hits = data.hits;
+    $('vault-count').textContent = data.hits.length;
+    toast(`🎉 HIT: ${data.hits[data.hits.length-1].code}`);
+  }
+
+  // If stopped, stop polling
+  if (!data.running && STATE.running) {
+    STATE.running = false;
+    $('btn-start').classList.remove('hidden');
+    $('btn-stop').classList.add('hidden');
+    if (STATE.pollTimer) clearInterval(STATE.pollTimer);
+  }
+}
+
+function renderVault() {
+  const list = $('vault-list');
+  $('vault-count').textContent = STATE.hits.length;
+  if (!STATE.hits.length) {
+    list.innerHTML = '<div style="text-align:center;color:#475569;font-size:13px;padding:20px;">No keys yet...</div>';
+    return;
+  }
+  list.innerHTML = '';
+  [...STATE.hits].reverse().forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'hit-box';
+    div.innerHTML = `
+      <div class="hit-code">🎫 ${h.code}</div>
+      <div class="hit-plan">📦 ${h.plan}</div>
+      <div class="hit-time">🕐 ${h.time}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function saveSettings() {
+  STATE.concurrency = parseInt($('cfg-concurrency').value) || 5;
+  STATE.sleep = parseFloat($('cfg-sleep').value) || 0.3;
+  toast('✅ Settings saved');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  selectMode('num');
+  selectLen(7);
+  // Poll status once on load
+  pollStatus();
+});
+</script>
+</body>
+</html>
